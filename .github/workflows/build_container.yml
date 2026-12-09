@@ -24,6 +24,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      # The self-hosted runner keeps every image it builds or pulls, so old
+      # base/vnc images pile up until the disk fills (FS-19897 build failed
+      # this way). Clear out the previous run's images and stopped containers
+      # first. Runs before buildx so its builder container is not running
+      # yet. Volumes are left alone.
+      - name: Prune Docker on runner
+        run: |
+          df -h /
+          docker system prune -af
+          df -h /
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Setup packer
