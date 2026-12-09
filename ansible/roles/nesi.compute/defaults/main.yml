@@ -11,6 +11,17 @@ nesi_extra_repos:
     description: "SLURM Packages built by NeSI"
     baseurl: "https://prod-pulp.hpc.nesi.org.nz/pulp/content/nesi-slurm/"
     gpgcheck: false
+  # NVIDIA DOCA-OFED, same version as the Mahuika nodes (nesi.doca role).
+  # Only libxpmem: the foss-2026 OpenMPI/UCX stack links against
+  # libxpmem.so.0 (FS-19897). includepkgs stops DOCA's rdma-core/ucx/etc.
+  # from replacing the Rocky packages.
+  - name: doca
+    file: doca
+    description: "NVIDIA DOCA 3.4.1 for RHEL 9 (libxpmem only)"
+    baseurl: "https://linux.mellanox.com/public/repo/doca/3.4.1/rhel9/x86_64/"
+    gpgcheck: true
+    gpgkey: "https://linux.mellanox.com/public/repo/doca/3.4.1/rhel9/x86_64/RPM-GPG-KEY-doca"
+    includepkgs: libxpmem
 
 system_packages:
   - python3-pip
@@ -34,6 +45,7 @@ compute_packages:
   # Infiniband
   - librdmacm
   - ibacm
+  - libxpmem  # from the doca repo; needed by foss-2026 MPI binaries (FS-19897)
   # Tools
     # parsing
   - bison
